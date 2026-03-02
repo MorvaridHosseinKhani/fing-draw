@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Draw — Draw in the Air</title>
+  <meta name="description"
+    content="Draw in the air using hand tracking with your camera. Point your finger and draw freely — no pinch required." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Loading / Permission Screen -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-icon">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="36" stroke="url(#grad1)" stroke-width="4" stroke-linecap="round"
+            stroke-dasharray="180 60" class="spin-ring" />
+          <defs>
+            <linearGradient id="grad1" x1="0" y1="0" x2="80" y2="80">
+              <stop stop-color="#a855f7" />
+              <stop offset="1" stop-color="#06b6d4" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1>Air Draw</h1>
+      <p class="loader-subtitle">Freestyle Hand Tracking Canvas</p>
+      <p id="loading-status">Initializing camera & hand tracking…</p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="hidden">
+    <!-- Camera Feed -->
+    <video id="camera" autoplay playsinline></video>
+
+    <!-- Drawing Canvas -->
+    <canvas id="draw-canvas"></canvas>
+
+    <!-- Cursor indicator -->
+    <div id="cursor-dot" class="hidden"></div>
+
+    <!-- Status indicator -->
+    <div id="status-indicator" class="status-none">👋 Show hand</div>
+
+    <!-- LEFT TOOLBAR — Stickers, Shapes, Add Photo -->
+    <aside id="toolbar-left" class="toolbar">
+      <div class="toolbar-group">
+        <button id="btn-stickers" class="tool-btn" title="Stickers" data-panel="stickers-panel">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+            <line x1="9" y1="9" x2="9.01" y2="9" />
+            <line x1="15" y1="9" x2="15.01" y2="9" />
+          </svg>
+        </button>
+        <button id="btn-shapes" class="tool-btn" title="Shapes" data-panel="shapes-panel">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 22 20 2 20" />
+          </svg>
+        </button>
+        <button id="btn-add-photo" class="tool-btn" title="Add Photo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Stickers Sub-Panel -->
+      <div id="stickers-panel" class="sub-panel hidden">
+        <div class="sub-panel-title">Stickers</div>
+        <div class="sticker-grid">
+          <button class="sticker-item" data-sticker="⭐">⭐</button>
+          <button class="sticker-item" data-sticker="❤️">❤️</button>
+          <button class="sticker-item" data-sticker="🔥">🔥</button>
+          <button class="sticker-item" data-sticker="😎">😎</button>
+          <button class="sticker-item" data-sticker="🎉">🎉</button>
+          <button class="sticker-item" data-sticker="🌈">🌈</button>
+          <button class="sticker-item" data-sticker="💎">💎</button>
+          <button class="sticker-item" data-sticker="🦋">🦋</button>
+          <button class="sticker-item" data-sticker="🌸">🌸</button>
+          <button class="sticker-item" data-sticker="✨">✨</button>
+          <button class="sticker-item" data-sticker="🎨">🎨</button>
+          <button class="sticker-item" data-sticker="💫">💫</button>
+        </div>
+      </div>
+
+      <!-- Shapes Sub-Panel -->
+      <div id="shapes-panel" class="sub-panel hidden">
+        <div class="sub-panel-title">Shapes</div>
+        <div class="shapes-grid">
+          <button class="shape-item" data-shape="circle" title="Circle">
+            <svg width="28" height="28" viewBox="0 0 28 28">
+              <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+          <button class="shape-item" data-shape="rectangle" title="Rectangle">
+            <svg width="28" height="28" viewBox="0 0 28 28">
+              <rect x="3" y="5" width="22" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+          <button class="shape-item" data-shape="triangle" title="Triangle">
+            <svg width="28" height="28" viewBox="0 0 28 28">
+              <polygon points="14,3 26,25 2,25" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+          <button class="shape-item" data-shape="line" title="Line">
+            <svg width="28" height="28" viewBox="0 0 28 28">
+              <line x1="4" y1="24" x2="24" y2="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="shape-item" data-shape="star" title="Star">
+            <svg width="28" height="28" viewBox="0 0 28 28">
+              <polygon points="14,2 17.5,10 26,11 19.5,17 21.5,26 14,21.5 6.5,26 8.5,17 2,11 10.5,10" fill="none"
+                stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+          <button class="shape-item" data-shape="heart" title="Heart">
+            <svg width="28" height="28" viewBox="0 0 28 28">
+              <path d="M14 25s-9-6-9-13a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 13-9 13z" fill="none" stroke="currentColor"
+                stroke-width="2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT TOOLBAR — Pen, Eraser, Colors, Neon, Size -->
+    <aside id="toolbar-right" class="toolbar">
+      <div class="toolbar-group">
+        <button id="btn-pen" class="tool-btn active" title="Pen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z" />
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+            <path d="M2 2l7.586 7.586" />
+            <circle cx="11" cy="11" r="2" />
+          </svg>
+        </button>
+        <button id="btn-eraser" class="tool-btn" title="Eraser">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L14.6 1.6c.8-.8 2-.8 2.8 0L21 5.2c.8.8.8 2 0 2.8L12 17" />
+          </svg>
+        </button>
+        <div class="separator"></div>
+
+        <!-- Brush Size -->
+        <div class="size-control">
+          <input type="range" id="brush-size" min="2" max="30" value="5" orient="vertical" title="Brush Size" />
+        </div>
+
+        <div class="separator"></div>
+
+        <!-- Neon Toggle -->
+        <button id="btn-neon" class="tool-btn" title="Neon Glow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M12 2v1" />
+            <path d="M12 6a4 4 0 0 1 4 4c0 2.5-2 4.5-2 7H10c0-2.5-2-4.5-2-7a4 4 0 0 1 4-4z" />
+          </svg>
+        </button>
+
+        <div class="separator"></div>
+
+        <!-- Color Palette -->
+        <div class="color-palette">
+          <button class="color-swatch active" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+          <button class="color-swatch" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
+          <button class="color-swatch" data-color="#f97316" style="background:#f97316" title="Orange"></button>
+          <button class="color-swatch" data-color="#eab308" style="background:#eab308" title="Yellow"></button>
+          <button class="color-swatch" data-color="#22c55e" style="background:#22c55e" title="Green"></button>
+          <button class="color-swatch" data-color="#06b6d4" style="background:#06b6d4" title="Cyan"></button>
+          <button class="color-swatch" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></button>
+          <button class="color-swatch" data-color="#a855f7" style="background:#a855f7" title="Purple"></button>
+          <button class="color-swatch" data-color="#ec4899" style="background:#ec4899" title="Pink"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM BAR — Capture, Clear, Undo -->
+    <div id="bottom-bar">
+      <button id="btn-undo" class="action-btn" title="Undo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+        </svg>
+      </button>
+      <button id="btn-clear" class="action-btn" title="Clear Canvas">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
+      </button>
+      <button id="btn-capture" class="action-btn capture-btn" title="Take Screenshot">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Gesture Hint -->
+    <div id="gesture-hint">
+      <span class="hint-icon">☝️</span> Point finger to draw &nbsp;|&nbsp; <span class="hint-icon">✌️</span> Two fingers
+      to pause &nbsp;|&nbsp; <span class="hint-icon">✊</span> Fist to stop
+    </div>
+
+    <!-- Hidden file input for photo import -->
+    <input type="file" id="photo-input" accept="image/*" style="display:none" />
+  </div>
+
+  <!-- MediaPipe -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
